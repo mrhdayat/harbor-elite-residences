@@ -17,6 +17,15 @@ export function initNavigation(switchViewCallback) {
     }, 500 + (100 * i)); // Staggered typing
   });
 
+  // Scroll event for dynamic glassmorphic resize
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 80) {
+      floatingNav.classList.add('scrolled');
+    } else {
+      floatingNav.classList.remove('scrolled');
+    }
+  });
+
   // Skeuomorphic tactile interactions on nav links
   navItems.forEach(item => {
     applySkeuomorphicRipple(item);
