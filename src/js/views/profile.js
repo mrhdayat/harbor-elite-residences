@@ -1,148 +1,64 @@
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Draggable } from 'gsap/Draggable';
 import { store } from '../store.js';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(Draggable);
 
 export function renderProfile() {
   const container = document.getElementById('profile-view');
-  const memories = store.getAll();
 
   let html = `
-    <header class="profile-header">
-      <h2 class="serif-heading">USER_STATISTICS</h2>
-      <p>System analysis of stored data.</p>
+    <header style="margin-bottom: 5vh; text-align: center;">
+      <h2 id="curate-title" class="serif-heading" style="font-size: 5rem; transition: font-weight 0.4s;">GUEST_PORTFOLIO</h2>
+      <p class="mono-text" style="opacity: 0.7;">Rearrange your saved fragments. Build your waterfront.</p>
     </header>
     
-    <section class="stats-grid">
-      <div class="stat-card">
-        <h3 class="stat-number" data-target="${memories.length}">0</h3>
-        <p class="stat-label">TOTAL_FRAGMENTS</p>
-      </div>
-      <div class="stat-card">
-        <h3 class="stat-number" data-target="${store.categories.length}">0</h3>
-        <p class="stat-label">DATA_CATEGORIES</p>
-      </div>
-      <div class="stat-card">
-        <h3 class="stat-number" data-target="${new Date().getFullYear()}">0</h3>
-        <p class="stat-label">CURRENT_CYCLE</p>
-      </div>
-    </section>
-    
-    <div class="activity-timeline-wrapper">
-      <h3 class="serif-heading" style="margin-bottom:2rem;">ACTIVITY_LOG</h3>
-      <div class="horizontal-timeline" id="horizontal-timeline">
+    <div id="drag-container" style="position: relative; width: 100%; height: 60vh; border: 1px dashed rgba(0,31,63,0.2);">
   `;
 
-  // Render horizontal timeline items
-  memories.slice(0, 10).forEach(mem => {
+  const favorites = store.getAll().slice(0, 3); // mock some favorites
+
+  favorites.forEach((res, i) => {
+    // Initial chaotic scatter
+    const left = 10 + Math.random() * 60;
+    const top = 10 + Math.random() * 40;
+    const rot = -10 + Math.random() * 20;
+
     html += `
-      <div class="h-timeline-item" data-id="${mem.id}">
-        <div class="h-node"></div>
-        <div class="h-date">${mem.date}</div>
-        <div class="h-title">${mem.title}</div>
+      <div class="drag-card elite-card" style="position: absolute; left: ${left}%; top: ${top}%; width: 250px; padding: 1rem; transform: rotate(${rot}deg); cursor: grab;">
+        <img src="${res.imageUrl}" style="position:relative; height:120px; border-radius:4px; margin-bottom:10px; filter: grayscale(50%);" />
+        <p class="mono-text" style="font-size: 0.7rem;">${res.title}</p>
       </div>
     `;
   });
 
-  html += `
-      </div>
-    </div>
-    
-    <!-- Modal -->
-    <div id="activity-modal" class="modal-overlay" style="display:none;">
-      <div class="modal-content">
-        <button id="close-modal" class="close-btn">[X] CLOSE</button>
-        <div id="modal-body"></div>
-      </div>
-    </div>
-  `;
-
+  html += `</div>`;
   container.innerHTML = html;
-  initProfileAnimations();
+
+  initProfileInteractions();
 }
 
-function initProfileAnimations() {
-  // Counting numbers animation
-  const statNumbers = document.querySelectorAll('.stat-number');
-  statNumbers.forEach(el => {
-    const target = parseInt(el.dataset.target, 10);
-    const proxy = { val: 0 };
-
-    gsap.to(proxy, {
-      val: target,
-      duration: 1.5,
-      ease: 'power1.out',
-      onUpdate: () => {
-        el.innerText = Math.floor(proxy.val);
-      },
-      scrollTrigger: {
-        trigger: '.stats-grid',
-        start: 'top 80%',
-      }
-    });
+function initProfileInteractions() {
+  // Kinetic Morph on Title
+  const title = document.getElementById('curate-title');
+  document.addEventListener('mousemove', (e) => {
+    // Morph based on mouse horizontal position
+    const xRatio = e.clientX / window.innerWidth;
+    const weight = 300 + (xRatio * 600); // 300 to 900
+    if (title) title.style.fontVariationSettings = `"wght" ${weight}`;
   });
 
-  // Horizontal scroll timeline setup
-  const wrapper = document.querySelector('.activity-timeline-wrapper');
-  const horizontalTimeline = document.getElementById('horizontal-timeline');
-
-  // Depending on implementation, we could pin the wrapper and scroll the timeline horizontally.
-  // For MVP:
-  gsap.to(horizontalTimeline, {
-    x: () => -(horizontalTimeline.scrollWidth - document.documentElement.clientWidth + 100),
-    ease: "none",
-    scrollTrigger: {
-      trigger: wrapper,
-      pin: true,
-      scrub: 1,
-      end: () => "+=" + horizontalTimeline.scrollWidth
+  // GSAP Draggable for Chaos Rearrange
+  Draggable.create(".drag-card", {
+    bounds: "#drag-container",
+    edgeResistance: 0.65,
+    type: "x,y",
+    inertia: true,
+    onPress: function () {
+      gsap.to(this.target, { scale: 1.1, boxShadow: "0 20px 40px rgba(0,31,63,0.2)", duration: 0.3 });
+    },
+    onRelease: function () {
+      gsap.to(this.target, { scale: 1, boxShadow: "0 5px 15px rgba(0,31,63,0.1)", duration: 0.3, ease: 'bounce.out' });
     }
-  });
-
-  // Modal interactions
-  const items = document.querySelectorAll('.h-timeline-item');
-  const modal = document.getElementById('activity-modal');
-  const modalBody = document.getElementById('modal-body');
-  const closeBtn = document.getElementById('close-modal');
-
-  const tlModal = gsap.timeline({ paused: true });
-  tlModal.fromTo(modal, { display: 'none', opacity: 0 }, { display: 'flex', opacity: 1, duration: 0.3 })
-    .fromTo('.modal-content', { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out' });
-
-  items.forEach((item, idx) => {
-    item.addEventListener('click', () => {
-      const mem = store.getAll().find(m => m.id === item.dataset.id);
-      if (mem) {
-        modalBody.innerHTML = `
-          <h3>${mem.title}</h3>
-          <span class="meta-label">${mem.date} // ${mem.category}</span>
-          <p>${mem.content || 'No text content available.'}</p>
-        `;
-        tlModal.play();
-      }
-    });
-
-    // Scale node when it reaches center (simulated via scrolltrigger)
-    const node = item.querySelector('.h-node');
-    gsap.to(node, {
-      scale: 1.5,
-      boxShadow: '0 0 10px var(--color-primary)',
-      scrollTrigger: {
-        trigger: item,
-        containerAnimation: ScrollTrigger.getAll()[ScrollTrigger.getAll().length - 1], // binds to the horizontal scroll trigger above
-        start: "left center",
-        end: "right center",
-        toggleActions: "play reverse play reverse",
-      }
-    });
-  });
-
-  closeBtn.addEventListener('click', () => tlModal.reverse());
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) tlModal.reverse();
-  });
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.style.display === 'flex') tlModal.reverse();
   });
 }

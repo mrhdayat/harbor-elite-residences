@@ -1,22 +1,22 @@
 :root {
-  /* Colors */
-  --color-bg: #0A0A0A;
-  --color-primary: #00FF9D;
-  --color-text-body: #B0B0B0;
-  --color-accent: #F5F5F0;
-  
-  --color-nav-bg: rgba(10, 10, 10, 0.8);
-  --color-nav-border: rgba(0, 255, 157, 0.3);
+  /* Colors - Minimal Luxury */
+  --color-bg: #F5F2EE;
+  --color-text-body: #001F3F;
+  --color-primary: #007BFF;
+  --color-accent: #20C997;
+  --color-text-light: #5A6D80;
+
+  --color-nav-bg: rgba(245, 242, 238, 0.85);
+  --color-nav-border: rgba(0, 31, 63, 0.1);
 
   /* Typography */
-  --font-mono: 'Space Mono', monospace;
-  --font-serif: 'EB Garamond', serif;
+  --font-sans: 'Montserrat', sans-serif;
+  --font-mono: 'Source Code Pro', monospace;
 
-  /* Easing */
+  /* Custom Easings (GSAP handles complex ones, CSS used for basic states) */
+  --ease-luxury: cubic-bezier(0.42, 0, 0.58, 1);
   --ease-elastic: cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  --ease-power2: cubic-bezier(0.25, 1, 0.5, 1);
-  --ease-power3: cubic-bezier(0.175, 0.885, 0.32, 1);
 
   /* Spacing */
-  --space-extreme: 10vh;
+  --space-extreme: 15vh;
 }

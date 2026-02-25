@@ -1,97 +1,101 @@
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { store } from '../store.js';
-import { animateHeroTitle, createMagneticEffect } from '../animations.js';
+import { splitTextSimple, initKineticTypography, parseEase } from '../animations.js';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function renderHome() {
-  const container = document.getElementById('home-view');
-  const memories = store.getAll().slice(0, 5); // Get latest 5 memories for hero grid
+  const container = document.getElementById('landing-view');
 
-  // Build Home DOM
   let html = `
-    <header class="hero-section">
-      <h1 id="hero-title">ARCHIVE ZERO</h1>
-      <p id="hero-subtitle">Memory is Code. Fragmented. Indexed. Recallable.</p>
-    </header>
+    <!-- Minimalist Origin -->
+    <section class="hero-section">
+      <h1 class="hero-title" id="hero-title">Elite Waterfront Living</h1>
+      <p class="hero-subtitle">The purest expression of Harbor exclusivity. Scroll to unlock the portfolio.</p>
+    </section>
     
-    <section class="bento-grid">
+    <!-- Maximalist Chaos Shift -->
+    <section class="bento-grid" id="chaos-grid">
   `;
 
-  memories.forEach((mem, idx) => {
-    // Extreme asymmetry classes
-    const spanClass = idx === 0 ? 'span-2x2' : (idx === 3 ? 'span-2x1' : 'span-1x1');
+  // Render grid based on Harbor Elite store data
+  const residences = store.getAll().slice(0, 5); // take latest 5 for hero grid
+  residences.forEach((res, index) => {
     html += `
-      <article class="memory-card home-card ${spanClass}" data-id="${mem.id}">
-        <div class="card-border"></div>
-        <div class="card-content">
-          ${mem.type === 'image' ? `<img src="${mem.imageUrl}" alt="Memory" loading="lazy">` : ''}
-          <div class="card-text">
-            <span class="meta-label">${mem.date} // ${mem.category}</span>
-            <h3>${mem.title}</h3>
-            ${mem.type === 'text' ? `<p>${mem.content.substring(0, 100)}...</p>` : ''}
-          </div>
+      <div class="elite-card" data-index="${index}">
+        <div class="card-image-wrapper">
+          <img src="${res.imageUrl}" alt="${res.title}" loading="lazy" />
         </div>
-      </article>
+        <div class="card-content">
+          <div class="card-meta">
+            <span class="mono-text">[${res.location}]</span>
+            <span class="mono-text">${res.date}</span>
+          </div>
+          <h3 class="serif-heading card-title">${res.title}</h3>
+          <p class="mono-text" style="opacity: 0.8; margin-top: 10px;">${res.price}</p>
+        </div>
+      </div>
     `;
   });
 
-  html += `</section>`;
-  container.innerHTML = html;
+  html += `
+    </section>
+    
+    <div style="height: 30vh;"></div> <!-- extra scroll space -->
+  `;
 
-  initHomeAnimations();
+  container.innerHTML = html;
+  initLandingAnimations();
 }
 
-function initHomeAnimations() {
-  // Hero Animation
+function initLandingAnimations() {
+  // Hero Text Staggered Reveal
   const title = document.getElementById('hero-title');
-  animateHeroTitle(title);
+  const chars = splitTextSimple(title, 'words'); // Split by word for cleaner kinetic typography
 
-  const subtitle = document.getElementById('hero-subtitle');
-  gsap.fromTo(subtitle, {
-    filter: 'blur(10px)',
-    opacity: 0.5
-  }, {
-    filter: 'blur(0px)',
-    opacity: 1,
+  gsap.fromTo(chars,
+    { opacity: 0, y: 30 },
+    { opacity: 1, y: 0, stagger: 0.1, duration: 1.2, ease: parseEase, delay: 0.2 }
+  );
+
+  // Kinetic Typography Morph on scroll
+  initKineticTypography(title, '.hero-section');
+
+  // Extreme Asymmetry Grid Reveal (GSAP Scrubbed)
+  const cards = document.querySelectorAll('.elite-card');
+
+  const tl = gsap.timeline({
     scrollTrigger: {
-      trigger: subtitle,
+      trigger: '#chaos-grid',
       start: 'top 80%',
-      end: 'bottom 20%',
-      scrub: true
+      end: 'bottom center',
+      scrub: 1 // Link animation progress to scroll depth
     }
   });
 
-  // Grid Card Staggered Reveal
-  const cards = document.querySelectorAll('.home-card');
-  gsap.fromTo(cards,
-    { y: 50, opacity: 0, scale: 0.95 },
+  // Start small and faded, evolve into overlapping chaotic bento grid
+  tl.fromTo(cards,
     {
-      y: 0, opacity: 1, scale: 1,
+      scale: 0.8,
+      opacity: 0,
+      y: 100,
+      rotation: () => -3 + Math.random() * 6 // slight random rotation
+    },
+    {
+      scale: 1,
+      opacity: 1,
+      y: 0,
+      rotation: 0,
       stagger: 0.1,
-      duration: 0.8,
-      ease: 'power2.out',
-      scrollTrigger: {
-        trigger: '.bento-grid',
-        start: 'top 85%'
-      }
+      duration: 1,
+      ease: parseEase
     }
   );
 
-  // Magnetic Hover & Border reveal
-  cards.forEach(card => {
-    const textContent = card.querySelector('.card-content');
-    const border = card.querySelector('.card-border');
-
-    // Magnetic pull
-    createMagneticEffect(textContent, 10);
-
-    // Border reveal animation timeline
-    const borderTl = gsap.timeline({ paused: true });
-    borderTl.to(border, {
-      borderColor: 'var(--color-primary)',
-      duration: 0.3
-    });
-
-    card.addEventListener('mouseenter', () => borderTl.play());
-    card.addEventListener('mouseleave', () => borderTl.reverse());
-  });
+  // Parallax overlay depth (simulate 3D shadow depth deeper scroll)
+  tl.to(cards, {
+    boxShadow: "0 25px 60px rgba(0,31,63,0.15)",
+    duration: 0.5
+  }, "-=0.5");
 }

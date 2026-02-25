@@ -1,85 +1,44 @@
 import { gsap } from 'gsap';
-import { triggerPageTransition } from '../animations.js';
+import { triggerPageTransition, applySkeuomorphicRipple, initTerminalTyping } from '../animations.js';
 
 export function initNavigation(switchViewCallback) {
-  const navItems = document.querySelectorAll('.nav-item');
-  const indicator = document.querySelector('.nav-indicator');
   const floatingNav = document.getElementById('floating-nav');
+  const navItems = floatingNav.querySelectorAll('.nav-item');
 
-  if (!navItems.length) return;
+  // Terminal reveal for nav items on load
+  gsap.to(floatingNav, { opacity: 1, duration: 1, delay: 0.5 });
 
-  function updateIndicator(target) {
-    const rect = target.getBoundingClientRect();
-    const navRect = floatingNav.getBoundingClientRect();
+  // Typewriter effect on the nav labels
+  const navTexts = Array.from(navItems).map(item => item.innerText);
+  navItems.forEach((item, i) => {
+    item.innerText = '';
+    setTimeout(() => {
+      initTerminalTyping(item, [navTexts[i]], false);
+    }, 500 + (100 * i)); // Staggered typing
+  });
 
-    gsap.to(indicator, {
-      x: rect.left - navRect.left,
-      width: rect.width,
-      duration: 0.4,
-      ease: 'power2.out'
-    });
-  }
-
-  // Initialize indicator position
-  let activeItem = document.querySelector('.nav-item.active') || navItems[0];
-  setTimeout(() => updateIndicator(activeItem), 100);
-
+  // Skeuomorphic tactile interactions on nav links
   navItems.forEach(item => {
-    // Hover animation
-    item.addEventListener('mouseenter', () => {
-      gsap.to(item, {
-        backgroundColor: 'rgba(0, 255, 157, 0.1)',
-        fontSize: '16px',
-        duration: 0.2
-      });
-      // Magnetic text pull simulation
-      gsap.to(item, { y: -2, duration: 0.2 });
-    });
+    applySkeuomorphicRipple(item);
 
-    item.addEventListener('mouseleave', () => {
-      // Revert hover styling
-      gsap.to(item, {
-        backgroundColor: 'transparent',
-        fontSize: '14px',
-        duration: 0.2
-      });
-      gsap.to(item, { y: 0, duration: 0.2 });
-    });
-
-    // Click navigation
     item.addEventListener('click', (e) => {
       e.preventDefault();
 
-      if (item.classList.contains('active')) return;
-
-      navItems.forEach(n => n.classList.remove('active'));
+      navItems.forEach(nav => nav.classList.remove('active'));
       item.classList.add('active');
 
-      activeItem = item;
-      updateIndicator(item);
+      const targetView = item.getAttribute('href').substring(1);
 
-      // Transition animation
-      const targetView = item.getAttribute('href').replace('#', '');
-
-      gsap.to(floatingNav, {
-        scaleX: 0,
-        duration: 0.3,
-        ease: 'power2.in'
-      });
+      // Collapse nav slightly during transition
+      gsap.to(floatingNav, { scaleX: 0.8, filter: 'blur(2px)', duration: 0.3, ease: 'power2.in' });
 
       triggerPageTransition(() => {
-        // Swap views
         if (switchViewCallback) {
           switchViewCallback(targetView);
         }
 
-        // Restore floating nav
-        gsap.to(floatingNav, {
-          scaleX: 1,
-          duration: 0.4,
-          ease: 'power2.out',
-          delay: 0.2
-        });
+        // Restore nav
+        gsap.to(floatingNav, { scaleX: 1, filter: 'blur(0px)', duration: 0.4, ease: 'power2.out', delay: 0.2 });
       });
     });
   });
