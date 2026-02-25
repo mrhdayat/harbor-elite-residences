@@ -19,7 +19,7 @@ export const mockResidences = [
     type: 'image',
     date: 'IMMEDIATE',
     content: 'A brutalist masterwork softened only by the surrounding tropical canopy. Floor-to-ceiling glass blurring the lines between the engineered interior and the chaotic vitality of the waterfront.',
-    imageUrl: 'https://images.unsplash.com/photo-1600607687931-cebf1dd5064e?q=80&w=2670&auto=format&fit=crop',
+    imageUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=2670&q=80',
     category: 'residences',
     tags: ['waterfront', 'brutalist']
   },
@@ -31,7 +31,7 @@ export const mockResidences = [
     type: 'image',
     date: 'CURATED_BUILD',
     content: 'Deep textures. Charcoal venetian plaster catching the evening light. A curated emptiness that demands you fill it with a life of absolute intention. For the collector of quiet moments.',
-    imageUrl: 'https://images.unsplash.com/photo-1600607687644-aac4c156690ea?q=80&w=2670&auto=format&fit=crop',
+    imageUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2670&q=80',
     category: 'residences',
     tags: ['loft', 'minimal']
   },
@@ -55,7 +55,7 @@ export const mockResidences = [
     type: 'image',
     date: 'PRE_RELEASE',
     content: 'Suspend yourself above the financial district pulse. Smart-adaptive layouts that physically shift walls based on your daily rhythms. 2026 living is kinetic, responsive, and impossibly smooth.',
-    imageUrl: 'https://images.unsplash.com/photo-1600585154526-990dced4ea0d?q=80&w=2670&auto=format&fit=crop',
+    imageUrl: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=2670&q=80',
     category: 'residences',
     tags: ['tower', 'adaptive']
   }

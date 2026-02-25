@@ -81,21 +81,46 @@ export function applySkeuomorphicRipple(element) {
 
 /**
  * Terminal Effect Typing Sequence (Monospace headers/filters)
+ * Vanilla JS fallback for missing GSAP TextPlugin
  */
-export function initTerminalTyping(selector, texts, loop = false) {
-  const element = document.querySelector(selector);
+export function initTerminalTyping(selectorOrElement, texts, loop = false) {
+  const element = typeof selectorOrElement === 'string'
+    ? document.querySelector(selectorOrElement)
+    : selectorOrElement;
   if (!element) return;
 
-  const tl = gsap.timeline({ repeat: loop ? -1 : 0 });
+  let textIndex = 0;
 
-  texts.forEach(txt => {
-    tl.to(element, {
-      duration: txt.length * 0.05,
-      text: txt,
-      ease: 'none',
-    })
-      .to({}, { duration: 1.5 }); // Pause
-  });
+  function typeText(text, callback) {
+    element.innerText = '';
+    let charIndex = 0;
+
+    const interval = setInterval(() => {
+      element.innerText += text[charIndex];
+      charIndex++;
+      if (charIndex >= text.length) {
+        clearInterval(interval);
+        setTimeout(callback, 1500); // Pause after typing
+      }
+    }, 50);
+  }
+
+  function next() {
+    if (textIndex >= texts.length) {
+      if (loop) {
+        textIndex = 0;
+      } else {
+        return;
+      }
+    }
+
+    typeText(texts[textIndex], () => {
+      textIndex++;
+      next();
+    });
+  }
+
+  next();
 }
 
 /**

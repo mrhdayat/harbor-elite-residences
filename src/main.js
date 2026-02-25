@@ -38,10 +38,9 @@ import { runLoadingSequence } from './js/components/loading.js';
 import { initNavigation } from './js/components/navigation.js';
 
 import { renderHome } from './js/views/home.js';
-// We will create these in the next steps, temporarily mocking them
-const renderResidences = () => { document.getElementById('residences-view').innerHTML = '<h1 style="color:var(--color-primary); padding:100px;">Residences (Chaos Grid)</h1>'; };
-const renderLifestyle = () => { document.getElementById('lifestyle-view').innerHTML = '<h1 style="color:var(--color-primary); padding:100px;">Lifestyle (Amenities)</h1>'; };
-const renderBookings = () => { document.getElementById('bookings-view').innerHTML = '<h1 style="color:var(--color-primary); padding:100px;">Bookings (Terminal Prompts)</h1>'; };
+import { renderResidences } from './js/views/residences.js';
+import { renderLifestyle } from './js/views/lifestyle.js';
+import { renderBookings } from './js/views/bookings.js';
 import { renderProfile } from './js/views/profile.js';
 
 // Setup view switching logic
@@ -69,6 +68,6 @@ function switchView(viewId) {
 window.addEventListener('load', () => {
   runLoadingSequence(() => {
     initNavigation(switchView);
-    switchView('home');
+    switchView('landing');
   });
 });
