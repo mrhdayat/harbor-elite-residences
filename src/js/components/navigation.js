@@ -6,7 +6,7 @@ export function initNavigation(switchViewCallback) {
   const navItems = floatingNav.querySelectorAll('.nav-item');
 
   // Terminal reveal for nav items on load
-  gsap.to(floatingNav, { opacity: 1, duration: 1, delay: 0.5 });
+  gsap.to(floatingNav, { opacity: 1, pointerEvents: 'auto', duration: 1, delay: 0.5 });
 
   // Typewriter effect on the nav labels
   const navTexts = Array.from(navItems).map(item => item.innerText);

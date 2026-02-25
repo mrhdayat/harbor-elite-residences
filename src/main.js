@@ -56,6 +56,9 @@ function switchView(viewId) {
       if (viewId === 'bookings' && view.children.length === 0) renderBookings();
       if (viewId === 'profile' && view.children.length === 0) renderProfile();
 
+      // Reset scroll position to top when transitioning views
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
       // Refresh ScrollTrigger to ensure correct calculations on layout change
       setTimeout(() => ScrollTrigger.refresh(), 100);
     } else {
