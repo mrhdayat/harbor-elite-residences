@@ -69,8 +69,11 @@ function switchView(viewId) {
 
 // Start sequence
 window.addEventListener('load', () => {
-  runLoadingSequence(() => {
-    initNavigation(switchView);
-    switchView('landing');
-  });
+  // Mount the UI immediately so the browser can calculate LCP and download images
+  // while the visual loading screen covers it
+  initNavigation(switchView);
+  switchView('landing');
+
+  // Run the visual overlay sequence
+  runLoadingSequence();
 });

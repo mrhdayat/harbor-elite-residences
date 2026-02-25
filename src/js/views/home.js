@@ -32,7 +32,7 @@ export function renderHome() {
             <span class="mono-text">[${res.location}]</span>
             <span class="mono-text">${res.date}</span>
           </div>
-          <h3 class="serif-heading card-title">${res.title}</h3>
+          <h2 class="serif-heading card-title">${res.title}</h2>
           <p class="mono-text" style="opacity: 0.8; margin-top: 10px;">${res.price}</p>
         </div>
       </div>
