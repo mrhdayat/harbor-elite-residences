@@ -34,4 +34,26 @@ gsap.ticker.add((time) => {
 
 gsap.ticker.lagSmoothing(0);
 
-console.log('Archive Zero: SYSTEM INITIALIZED');
+import { runLoadingSequence } from './js/components/loading.js';
+import { initNavigation } from './js/components/navigation.js';
+
+// Setup view switching logic
+function switchView(viewId) {
+  const views = document.querySelectorAll('.view');
+  views.forEach(view => {
+    if (view.id === `${viewId}-view`) {
+      view.style.display = 'block';
+      // Trigger entrance animations for the specific view if needed
+    } else {
+      view.style.display = 'none';
+    }
+  });
+}
+
+// Start sequence
+window.addEventListener('load', () => {
+  runLoadingSequence(() => {
+    initNavigation(switchView);
+    switchView('home');
+  });
+});

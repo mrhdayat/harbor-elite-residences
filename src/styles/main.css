@@ -85,3 +85,265 @@ h3,
   background-color: rgba(0, 255, 157, 0.1);
   z-index: 900;
 }
+
+/* Floating Navigation */
+#floating-nav {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90vw;
+  height: 60px;
+  background: var(--color-nav-bg);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--color-nav-border);
+  z-index: 800;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-origin: center;
+}
+
+.nav-items {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.nav-item {
+  position: relative;
+  text-decoration: none;
+  color: var(--color-text-body);
+  font-size: 14px;
+  padding: 0.5rem 1rem;
+  transition: color 0.3s;
+  cursor: pointer;
+}
+
+.nav-item.active {
+  color: var(--color-primary);
+}
+
+.nav-separator {
+  color: var(--color-text-body);
+  opacity: 0.3;
+}
+
+.nav-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background-color: var(--color-primary);
+  opacity: 0;
+}
+
+/* Hero Section */
+.hero-section {
+  padding: var(--space-extreme) 0;
+  text-align: center;
+}
+
+#hero-title {
+  font-size: 12vw;
+  line-height: 1;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  perspective: 1000px;
+}
+
+#hero-subtitle {
+  font-size: 1.2rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Bento Grid */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: minmax(200px, auto);
+  gap: 2rem;
+  padding-bottom: var(--space-extreme);
+}
+
+.span-2x2 {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.span-2x1 {
+  grid-column: span 2;
+  grid-row: span 1;
+}
+
+.span-1x1 {
+  grid-column: span 1;
+  grid-row: span 1;
+}
+
+@media (max-width: 768px) {
+  .bento-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .span-2x2,
+  .span-2x1,
+  .span-1x1 {
+    grid-column: span 1;
+  }
+}
+
+/* Memory Card */
+.memory-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.card-border {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+.card-content {
+  padding: 2rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  z-index: 2;
+}
+
+.card-content img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.6;
+  z-index: -1;
+  transition: opacity 0.4s;
+}
+
+.memory-card:hover .card-content img {
+  opacity: 0.8;
+}
+
+.meta-label {
+  font-size: 0.8rem;
+  color: var(--color-primary);
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.card-text h3 {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+}
+
+/* Archive Timeline */
+.archive-header {
+  margin-bottom: 4rem;
+}
+
+.archive-header h2 {
+  font-size: 4rem;
+  margin-bottom: 2rem;
+}
+
+.filters {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  background: transparent;
+  border: 1px solid var(--color-text-body);
+  color: var(--color-text-body);
+  padding: 0.5rem 1rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+  background: var(--color-primary);
+  color: var(--color-bg);
+  border-color: var(--color-primary);
+}
+
+.search-container {
+  position: relative;
+  max-width: 400px;
+}
+
+#memory-search {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-text-body);
+  color: var(--color-accent);
+  padding: 0.5rem 0;
+  font-family: var(--font-mono);
+  outline: none;
+}
+
+.search-border {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--color-primary);
+  width: 0;
+}
+
+.timeline-container {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.timeline-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 100%;
+}
+
+.timeline-item {
+  position: relative;
+  display: flex;
+  margin-bottom: 4rem;
+}
+
+.timeline-node {
+  position: absolute;
+  left: -2.35rem;
+  /* center on line given padding */
+  top: 2rem;
+  width: 12px;
+  height: 12px;
+  background: var(--color-primary);
+  border-radius: 50%;
+}
+
+.archive-card {
+  width: 100%;
+  max-width: 800px;
+  min-height: 200px;
+}
