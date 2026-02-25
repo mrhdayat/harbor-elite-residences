@@ -49,10 +49,10 @@ function switchView(viewId) {
     if (view.id === `${viewId}-view`) {
       view.style.display = 'block';
       // Lazy render / re-init animations if needed
-      if (viewId === 'home' && !view.innerHTML.trim()) renderHome();
-      if (viewId === 'archive' && !view.innerHTML.trim()) renderArchive();
-      if (viewId === 'create' && !view.innerHTML.trim()) renderCreate();
-      if (viewId === 'profile' && !view.innerHTML.trim()) renderProfile();
+      if (viewId === 'home' && view.children.length === 0) renderHome();
+      if (viewId === 'archive' && view.children.length === 0) renderArchive();
+      if (viewId === 'create' && view.children.length === 0) renderCreate();
+      if (viewId === 'profile' && view.children.length === 0) renderProfile();
 
       // Refresh ScrollTrigger to ensure correct calculations on layout change
       setTimeout(() => ScrollTrigger.refresh(), 100);
