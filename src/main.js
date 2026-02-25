@@ -37,13 +37,25 @@ gsap.ticker.lagSmoothing(0);
 import { runLoadingSequence } from './js/components/loading.js';
 import { initNavigation } from './js/components/navigation.js';
 
+import { renderHome } from './js/views/home.js';
+import { renderArchive } from './js/views/archive.js';
+import { renderCreate } from './js/views/create.js';
+import { renderProfile } from './js/views/profile.js';
+
 // Setup view switching logic
 function switchView(viewId) {
   const views = document.querySelectorAll('.view');
   views.forEach(view => {
     if (view.id === `${viewId}-view`) {
       view.style.display = 'block';
-      // Trigger entrance animations for the specific view if needed
+      // Lazy render / re-init animations if needed
+      if (viewId === 'home' && !view.innerHTML.trim()) renderHome();
+      if (viewId === 'archive' && !view.innerHTML.trim()) renderArchive();
+      if (viewId === 'create' && !view.innerHTML.trim()) renderCreate();
+      if (viewId === 'profile' && !view.innerHTML.trim()) renderProfile();
+
+      // Refresh ScrollTrigger to ensure correct calculations on layout change
+      setTimeout(() => ScrollTrigger.refresh(), 100);
     } else {
       view.style.display = 'none';
     }
