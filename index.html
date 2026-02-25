@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive Zero</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&family=Space+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/styles/main.css">
+    <link rel="stylesheet" href="/src/styles/variables.css">
+</head>
+<body>
+    <div id="loading-screen">
+        <div class="loading-content">
+            <div id="init-text"></div>
+            <div id="loading-cursor">_</div>
+        </div>
+    </div>
+
+    <nav id="floating-nav">
+        <div class="nav-items">
+            <a href="#home" class="nav-item active">HOME</a>
+            <span class="nav-separator">|</span>
+            <a href="#archive" class="nav-item">ARCHIVE</a>
+            <span class="nav-separator">|</span>
+            <a href="#create" class="nav-item">CREATE</a>
+            <span class="nav-separator">|</span>
+            <a href="#profile" class="nav-item">PROFILE</a>
+        </div>
+        <div class="nav-indicator"></div>
+    </nav>
+
+    <div id="page-overlay"></div>
+
+    <main id="app">
+        <div id="home-view" class="view">
+            <!-- Home content -->
+        </div>
+        <div id="archive-view" class="view" style="display: none;">
+            <!-- Archive content -->
+        </div>
+        <div id="create-view" class="view" style="display: none;">
+            <!-- Create content -->
+        </div>
+        <div id="profile-view" class="view" style="display: none;">
+            <!-- Profile content -->
+        </div>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
