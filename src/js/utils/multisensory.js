@@ -1,12 +1,21 @@
 // Multisensory Feedback System (Web Audio API & Vibration API)
 
 let audioCtx = null;
+export let isMuted = false;
 
 // Initialize Audio Context on first user interaction to comply with browser autoplay policies
 export function initAudio() {
-  if (!audioCtx) {
+  if (!audioCtx && !isMuted) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
+}
+
+export function toggleMute() {
+  isMuted = !isMuted;
+  if (!isMuted && !audioCtx) {
+    initAudio();
+  }
+  return isMuted;
 }
 
 /**
@@ -16,7 +25,7 @@ export function initAudio() {
  * @param {string} type - Oscillator type (sine, square, sawtooth, triangle)
  */
 export function playWaveHum(frequency = 100, duration = 0.5, type = 'sine') {
-  if (!audioCtx) return;
+  if (isMuted || !audioCtx) return;
 
   if (audioCtx.state === 'suspended') {
     audioCtx.resume();
@@ -45,6 +54,7 @@ export function playWaveHum(frequency = 100, duration = 0.5, type = 'sine') {
  * @param {number} ms - Duration of vibration in milliseconds
  */
 export function triggerHaptic(ms = 80) {
+  if (isMuted) return;
   if (navigator.vibrate) {
     navigator.vibrate(ms);
   }
@@ -55,6 +65,7 @@ export function triggerHaptic(ms = 80) {
  * Call this on clickable elements for a velvet/tactile response
  */
 export function tactileInteraction() {
+  if (isMuted) return;
   playWaveHum(150, 0.4, 'sine'); // Slightly higher pitch for click
   triggerHaptic(50);
 }

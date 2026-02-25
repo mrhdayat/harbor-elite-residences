@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { store } from '../store.js';
-import { applySkeuomorphicRipple, parseEase } from '../animations.js';
+import { applySkeuomorphicRipple, parseEase, initImageParallax } from '../animations.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -93,5 +93,9 @@ function initChaosAnimations() {
         scrub: true
       }
     });
+
   });
+
+  // Apply the internal image bounding box parallax
+  initImageParallax('.residence-chaos-card img');
 }

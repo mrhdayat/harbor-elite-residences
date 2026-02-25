@@ -18,25 +18,43 @@
 </head>
 
 <body>
+    <!-- Hidden SVG for Liquid/Water Displacement Effects -->
+    <svg style="width:0;height:0;position:absolute;" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="liquid-filter">
+                <feTurbulence type="fractalNoise" baseFrequency="0.01 0.05" numOctaves="3" result="noise"
+                    id="liquid-turbulence" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="B"
+                    id="liquid-displacement" />
+            </filter>
+            <filter id="image-liquid">
+                <feTurbulence type="fractalNoise" baseFrequency="0.02 0.02" numOctaves="1" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"
+                    id="image-displacement" />
+            </filter>
+        </defs>
+    </svg>
+
+    <div id="custom-cursor"></div>
+
     <div id="loading-screen">
         <div class="loading-content">
-            <div id="init-text"></div>
-            <div id="loading-cursor">_</div>
+            <div id="init-text" style="margin-bottom: 20px;"></div>
+            <div id="loading-cursor" style="display: none;">_</div>
+            <div id="loading-percentage" class="mono-text" style="font-size: 4rem; font-weight: bold;">00%</div>
         </div>
     </div>
 
     <nav id="floating-nav">
         <div class="nav-items">
-            <a href="#landing" class="nav-item active" aria-label="Home page">cmd: Home</a>
-            <a href="#residences" class="nav-item" aria-label="View Residences">cmd: Residences</a>
-            <a href="#lifestyle" class="nav-item" aria-label="Lifestyle details">cmd: Lifestyle</a>
-            <a href="#bookings" class="nav-item" aria-label="Bookings and Inquiries">cmd: Bookings</a>
-            <a href="#profile" class="nav-item" aria-label="User Profile">cmd: Profile</a>
+            <a href="#landing" class="nav-item active" aria-label="Home page">Home</a>
+            <a href="#residences" class="nav-item" aria-label="View Residences">Residences</a>
+            <a href="#lifestyle" class="nav-item" aria-label="Lifestyle details">Lifestyle</a>
+            <a href="#bookings" class="nav-item" aria-label="Bookings and Inquiries">Bookings</a>
+            <a href="#profile" class="nav-item" aria-label="User Profile">Guest Portfolio</a>
         </div>
         <div class="nav-indicator"></div>
     </nav>
-
-    <div id="page-overlay"></div>
 
     <main id="app">
         <div id="landing-view" class="view"></div>

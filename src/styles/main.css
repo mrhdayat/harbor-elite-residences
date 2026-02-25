@@ -16,17 +16,23 @@ body::after {
   pointer-events: none;
   z-index: 9999;
   /* Simulates velvet/marble grain */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
 }
 
 body {
-  background-color: var(--color-bg);
   color: var(--color-text-body);
   font-family: var(--font-sans);
   line-height: 1.6;
   overflow-x: hidden;
   /* Prevent scrolling during loading */
   overflow-y: hidden;
+  /* background removed -> we now rely on the WebGL fluid shader */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+/* Hide default scrollbar for Webkit, rely on Lenis */
+::-webkit-scrollbar {
+  display: none;
 }
 
 /* Typography Classes */
@@ -246,19 +252,6 @@ body {
   color: var(--color-primary);
 }
 
-/* Page Transition Overlay */
-#page-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--color-text-body);
-  z-index: 90;
-  transform: scaleY(0);
-  transform-origin: top;
-}
-
 /* Generic Filters / Terminal Aesthetics */
 .filter-controls {
   margin-bottom: 2rem;
@@ -291,4 +284,34 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Custom Magnetic Cursor - Awwwards Level */
+body {
+  cursor: none;
+  /* Hide default OS cursor */
+}
+
+/* Ensure links also don't show the default hand cursor */
+a,
+button,
+.elite-card,
+input {
+  cursor: none !important;
+}
+
+#custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--color-bg);
+  /* Beige to contrast against dark diff */
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: 10000;
+  transform: translate(-50%, -50%);
+  /* Sizes handled instantly by JS GSAP quickTo / to */
 }

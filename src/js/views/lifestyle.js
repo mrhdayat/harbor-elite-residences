@@ -14,51 +14,98 @@ export function renderLifestyle() {
   ];
 
   let html = `
-    <header style="margin-bottom: 10vh; text-align:right;">
+    <header style="margin-bottom: 5vh; text-align:right;">
       <h2 class="serif-heading" style="font-size: 4rem;">Amenities<br>& Routine</h2>
+      <p class="mono-text">Scroll down to explore sideways.</p>
     </header>
     
-    <div class="lifestyle-layout" style="display:flex; flex-direction:column; gap:5vh;">
+    <div class="horizontal-scroll-wrapper" id="hz-wrapper">
+      <div class="horizontal-scroll-container" id="hz-container">
   `;
 
   amenities.forEach((am, i) => {
-    // Parity for z-index layering overlaps
-    const alignment = i % 2 === 0 ? 'flex-start' : 'flex-end';
     html += `
-      <div class="amenity-block" style="align-self: ${alignment}; width: 60%; position:relative;">
-        <div style="font-size:8rem; color:var(--color-primary); opacity:0.1; position:absolute; top:-40px; left:-20px; font-family:var(--font-mono); font-weight:bold; z-index:0;">0${i + 1}</div>
-        <div class="elite-card" style="z-index: 1;">
-          <div class="card-image-wrapper" style="opacity:0.8; filter:grayscale(30%);">
-            <img src="${am.img}" alt="${am.title}" loading="lazy"/>
-          </div>
-          <div class="card-content">
-            <h3 class="serif-heading card-title">${am.title}</h3>
-            <p class="mono-text">${am.desc}</p>
+        <div class="horizontal-item">
+          <div style="font-size:12rem; color:var(--color-primary); opacity:0.05; position:absolute; top:-80px; left:-40px; font-family:var(--font-mono); font-weight:bold; z-index:0; pointer-events:none;">0${i + 1}</div>
+          <div class="elite-card" style="z-index: 1;">
+            <div class="card-image-wrapper" style="opacity:0.9; filter:grayscale(10%);">
+              <img src="${am.img}" alt="${am.title}" loading="lazy"/>
+            </div>
+            <div class="card-content" style="background: linear-gradient(to top, rgba(0,31,63,0.95), transparent);">
+              <h3 class="serif-heading card-title" style="font-size: 2.5rem;">${am.title}</h3>
+              <p class="mono-text" style="font-size: 1rem;">${am.desc}</p>
+            </div>
           </div>
         </div>
-      </div>
     `;
   });
 
-  html += `</div> <div style="height:20vh;"></div>`;
+  html += `
+      </div>
+    </div>
+    
+    <div style="height:30vh; display:flex; align-items:center; justify-content:center;">
+       <p class="mono-text">/ END_AMENITIES_TOUR /</p>
+    </div>
+  `;
 
   container.innerHTML = html;
 
-  // Parallax the blocks
-  const blocks = document.querySelectorAll('.amenity-block');
-  blocks.forEach((block, i) => {
-    gsap.fromTo(block,
-      { y: 150 },
-      {
-        y: -100,
+  initHorizontalScroll();
+}
+
+let hzScrollTrigger = null;
+let resizeObserver = null;
+
+function initHorizontalScroll() {
+  const hzWrapper = document.getElementById('hz-wrapper');
+  const hzContainer = document.getElementById('hz-container');
+
+  if (!hzWrapper || !hzContainer) return;
+
+  // Cleanup potential previous instance
+  if (hzScrollTrigger) {
+    hzScrollTrigger.kill();
+  }
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+  }
+
+  // Define the creation logic
+  const createScrollTrigger = () => {
+    if (hzScrollTrigger) hzScrollTrigger.kill();
+
+    // Calculate the total width to move
+    const totalMovement = hzContainer.scrollWidth - hzWrapper.offsetWidth;
+
+    // Only apply horizontal scroll if contents actually exceed the viewport
+    if (totalMovement > 0) {
+      gsap.to(hzContainer, {
+        x: -totalMovement,
         ease: "none",
         scrollTrigger: {
-          trigger: block,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: Math.random() + 0.5 // varied scrub speeds for messy parallax 
+          trigger: hzWrapper,
+          pin: true,           // Lock the screen in place vertically
+          start: "center center",
+          end: () => "+=" + totalMovement, // Scroll distance equals horizontal distance
+          scrub: 1,            // Smooth momentum linking scroll to movement
+          onRefresh: self => {
+            hzScrollTrigger = self;
+          }
         }
-      }
-    );
+      });
+      ScrollTrigger.refresh();
+    }
+  };
+
+  // Observe the container so that when images load or the view transitions
+  // and the CSS width is fully applied, we calculate the correct width.
+  resizeObserver = new ResizeObserver((entries) => {
+    // Debounce wrapper
+    requestAnimationFrame(() => {
+      createScrollTrigger();
+    });
   });
+
+  resizeObserver.observe(hzContainer);
 }

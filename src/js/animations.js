@@ -62,6 +62,31 @@ export function initKineticTypography(element, scrollTriggerContainer) {
 }
 
 /**
+ * Awwwards Style Internal Image Parallax
+ * Image moves vertically within its mask while scrolling.
+ * Assumes the image wrapper has `overflow: hidden`.
+ */
+export function initImageParallax(imageSelectors) {
+  const images = document.querySelectorAll(imageSelectors);
+
+  images.forEach(img => {
+    // Zoom in the image slightly so it has room to move without showing edges
+    gsap.set(img, { scale: 1.15 });
+
+    gsap.to(img, {
+      yPercent: 15, // Move down 15% of its own height
+      ease: "none",
+      scrollTrigger: {
+        trigger: img.parentElement,
+        start: "top bottom", // Starts when top of image hits bottom of viewport
+        end: "bottom top",   // Ends when bottom of image hits top of viewport
+        scrub: true
+      }
+    });
+  });
+}
+
+/**
  * Velvet Skeuomorphic Ripple Effect on Click
  */
 export function applySkeuomorphicRipple(element) {
@@ -92,11 +117,12 @@ export function initTerminalTyping(selectorOrElement, texts, loop = false) {
   let textIndex = 0;
 
   function typeText(text, callback) {
-    element.innerText = '';
+    element.innerHTML = '';
     let charIndex = 0;
 
     const interval = setInterval(() => {
-      element.innerText += text[charIndex];
+      const char = text[charIndex];
+      element.innerHTML += char === ' ' ? '&nbsp;' : char;
       charIndex++;
       if (charIndex >= text.length) {
         clearInterval(interval);
@@ -124,28 +150,70 @@ export function initTerminalTyping(selectorOrElement, texts, loop = false) {
 }
 
 /**
- * Page Transition Controller
+ * Page Transition Controller - Full Viewport Liquid Distortion
  */
 export function triggerPageTransition(callback) {
-  const overlay = document.getElementById('page-overlay');
+  const app = document.getElementById('app');
+  const displacement = document.getElementById('liquid-displacement');
 
-  // Wipe in
-  gsap.to(overlay, {
-    scaleY: 1,
-    transformOrigin: "bottom",
+  // Distort and fade out
+  gsap.to(displacement, {
+    attr: { scale: 150 },
     duration: 0.6,
-    ease: "power3.inOut",
+    ease: "power2.in"
+  });
+
+  gsap.to(app, {
+    opacity: 0,
+    filter: 'url(#liquid-filter)',
+    duration: 0.6,
+    ease: "power2.inOut",
     onComplete: () => {
       if (callback) callback();
 
-      // Wipe out
-      gsap.to(overlay, {
-        scaleY: 0,
-        transformOrigin: "top",
-        duration: 0.6,
-        ease: "power3.inOut",
-        delay: 0.1
+      // Undistort and fade in
+      gsap.to(app, {
+        opacity: 1,
+        duration: 0.8,
+        ease: "power3.out"
+      });
+
+      gsap.to(displacement, {
+        attr: { scale: 0 },
+        duration: 0.8,
+        ease: "power3.out",
+        onComplete: () => {
+          gsap.set(app, { clearProps: 'filter' });
+        }
       });
     }
+  });
+}
+
+/**
+ * WebGL-like Image Hover Distortion (SVG Filter)
+ */
+export function initImageHoverDistortion(imageSelectors) {
+  const images = document.querySelectorAll(imageSelectors);
+  const displacement = document.getElementById('image-displacement');
+
+  images.forEach(img => {
+    img.addEventListener('mouseenter', () => {
+      gsap.set(img, { filter: 'url(#image-liquid)' });
+      // Ramp up the distortion
+      gsap.to(displacement, { attr: { scale: 30 }, duration: 0.8, ease: "power2.out" });
+    });
+
+    img.addEventListener('mouseleave', () => {
+      // Ramp down the distortion
+      gsap.to(displacement, {
+        attr: { scale: 0 },
+        duration: 0.8,
+        ease: "power2.out",
+        onComplete: () => {
+          gsap.set(img, { clearProps: 'filter' });
+        }
+      });
+    });
   });
 }

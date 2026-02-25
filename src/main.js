@@ -42,6 +42,8 @@ import { renderResidences } from './js/views/residences.js';
 import { renderLifestyle } from './js/views/lifestyle.js';
 import { renderBookings } from './js/views/bookings.js';
 import { renderProfile } from './js/views/profile.js';
+import { initCustomCursor, updateCursorTargets } from './js/components/cursor.js';
+import { initFluidBackground } from './js/components/fluidBackground.js';
 
 // Setup view switching logic
 function switchView(viewId) {
@@ -56,19 +58,34 @@ function switchView(viewId) {
       if (viewId === 'bookings' && view.children.length === 0) renderBookings();
       if (viewId === 'profile' && view.children.length === 0) renderProfile();
 
-      // Reset scroll position to top when transitioning views
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      // Ensure the custom cursor detects the newly rendered DOM elements
+      updateCursorTargets();
 
-      // Refresh ScrollTrigger to ensure correct calculations on layout change
-      setTimeout(() => ScrollTrigger.refresh(), 100);
+      // Bind text scramble to any headers or generic h1/h2 dynamically if needed
+      // (The nav items are bound once below)
+
+      // Reset scroll position to top when transitioning views, delayed slightly to prevent pin lockups
+      requestAnimationFrame(() => {
+        window.scrollTo(0, 0);
+        // Refresh ScrollTrigger to ensure correct calculations on layout change
+        setTimeout(() => ScrollTrigger.refresh(), 50);
+      });
     } else {
       view.style.display = 'none';
     }
   });
 }
 
+import { initImageHoverDistortion } from './js/animations.js';
+
 // Start sequence
 window.addEventListener('load', () => {
+  // Initialize Custom Magnetic Cursor
+  initCustomCursor();
+
+  // Initialize heavy WebGL scene asynchronously 
+  setTimeout(() => initFluidBackground(), 100);
+
   // Mount the UI immediately so the browser can calculate LCP and download images
   // while the visual loading screen covers it
   initNavigation(switchView);
